@@ -1,563 +1,547 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="zh-HK">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT Asset Stock Take 系統 Prototype</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vue 3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <!-- HTML5 QR Code Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="zh-HK"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;IT Asset Stock Take 系統 Prototype&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Tailwind CSS --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Vue 3 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://unpkg.com/vue@3/dist/vue.global.js"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- HTML5 QR Code Scanner --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- FontAwesome --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body class="bg-slate-50 text-slate-800 font-sans min-h-screen"&gt;</p>
-<p class="p1">&lt;div id="app" class="max-w-md mx-auto min-h-screen bg-white shadow-xl flex flex-col sm:max-w-xl"&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Header --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;header class="bg-slate-900 text-white p-4 flex justify-between items-center sticky top-0 z-50"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="flex items-center space-x-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;i class="fa-solid fa-boxes-stacked text-indigo-400 text-xl"&gt;&lt;/i&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="font-bold text-lg"&gt;AssetTracker&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div v-if="currentUser" class="flex items-center space-x-3 text-xs"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="bg-slate-800 px-2 py-1 rounded border border-slate-700"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>{{ currentUser.email }} ({{ currentUser.role === 'admin' ? '系統唯一管理員' : '一般使用者' }})</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button @click="logout" class="text-rose-400 hover:underline"&gt;&lt;i class="fa-solid fa-arrow-right-from-bracket"&gt;&lt;/i&gt;&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/header&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Notification Banner --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div v-if="notice" :class="notice.type === 'error' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'" class="p-3 border-b text-sm flex justify-between items-center"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;span&gt;{{ notice.text }}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button @click="notice = null" class="text-slate-400 hover:text-slate-700"&gt;&amp;times;&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Main Content Area --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;main class="flex-1 p-4 overflow-y-auto"&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- 1. 登入介面 (OTP 機制) --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;section v-if="!currentUser" class="py-8 space-y-6"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="text-center"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 class="text-2xl font-bold text-slate-800"&gt;登入系統&lt;/h2&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;p class="text-sm text-slate-500 mt-1"&gt;請輸入公司電郵獲取一次性登入密碼 (OTP)&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="block text-xs font-semibold text-slate-600 uppercase mb-1"&gt;公司電郵&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input v-model="loginForm.email" :disabled="otpSent" type="email" placeholder="WINGHUNG.wong@gmail.com 或 staff@company.com" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div v-if="otpSent"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="block text-xs font-semibold text-slate-600 uppercase mb-1"&gt;6 位數 OTP 驗證碼&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input v-model="loginForm.otp" type="text" maxlength="6" placeholder="123456" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none tracking-widest text-center font-mono text-lg"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;p class="text-xs text-indigo-600 mt-1"&gt;模擬提示：OTP 驗證碼已生成為 &lt;strong&gt;{{ simulatedOtp }}&lt;/strong&gt;&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button v-if="!otpSent" @click="requestOtp" class="w-full py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition"&gt;發送 OTP 驗證碼&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button v-else @click="verifyOtp" class="w-full py-2.5 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 transition"&gt;驗證並登入&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="text-xs text-slate-500 bg-slate-100 p-3 rounded-lg space-y-1"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;strong&gt;預設唯一 Admin:&lt;/strong&gt; &lt;code class="text-indigo-600 font-mono"&gt;WINGHUNG.wong@gmail.com&lt;/code&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;strong&gt;企業白名單網域:&lt;/strong&gt; &lt;span class="font-mono"&gt;{{ globalSettings.allowedDomains.join(', ') }}&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="text-[11px] text-rose-500"&gt;* 注意：系統不允許其他任何 @gmail.com 帳號登入。&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- 2. 已登入操作介面 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;section v-else class="space-y-6"&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- Navigation Bar --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex border-b border-slate-200 text-sm"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button @click="currentTab = 'scan'" :class="currentTab === 'scan' ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold' : 'text-slate-500'" class="pb-2 px-4"&gt;盤點掃描&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button @click="currentTab = 'records'" :class="currentTab === 'records' ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold' : 'text-slate-500'" class="pb-2 px-4"&gt;搜尋記錄 / 匯出&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button v-if="currentUser.role === 'admin'" @click="currentTab = 'admin'" :class="currentTab === 'admin' ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold' : 'text-slate-500'" class="pb-2 px-4"&gt;系統管理&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button @click="currentTab = 'logs'" :class="currentTab === 'logs' ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold' : 'text-slate-500'" class="pb-2 px-4"&gt;OWASP 日誌&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- TAB 1: 掃描介面 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div v-show="currentTab === 'scan'" class="space-y-4"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="border border-slate-300 rounded-xl overflow-hidden bg-slate-900 relative"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div id="qr-reader" class="w-full"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="p-3 bg-slate-800 text-center flex justify-center space-x-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button v-if="!isScanning" @click="startScanner" class="px-4 py-1.5 bg-indigo-600 text-white rounded text-xs font-semibold hover:bg-indigo-700"&gt;&lt;i class="fa-solid fa-camera mr-1"&gt;&lt;/i&gt;啟動鏡頭掃描&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button v-else @click="stopScanner" class="px-4 py-1.5 bg-rose-600 text-white rounded text-xs font-semibold hover:bg-rose-700"&gt;關閉鏡頭&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- 掃描結果表單 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div v-if="activeScan" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 class="font-bold text-slate-800 text-sm border-b pb-2"&gt;校對資產資料&lt;/h3&gt;</p>
-<p class="p2"><span class="Apple-converted-space">          </span></p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="block text-xs font-semibold text-slate-500 uppercase"&gt;資產 QR Code ID&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input :value="activeScan.assetId" disabled class="w-full px-3 py-1.5 bg-slate-200 border rounded text-sm font-mono text-slate-700"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="block text-xs font-semibold text-slate-500 uppercase"&gt;掃描時間 (即時產生)&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input :value="activeScan.timestamp" disabled class="w-full px-3 py-1.5 bg-slate-200 border rounded text-sm text-slate-700"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;!-- 動態自訂欄位 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div v-for="field in customFields" :key="field.id"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="block text-xs font-semibold text-slate-600"&gt;{{ field.name }}&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input v-if="field.type === 'text'" v-model="activeScan.dynamicData[field.key]" type="text" class="w-full px-3 py-1.5 border rounded text-sm outline-none focus:ring-1 focus:ring-indigo-500"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input v-else-if="field.type === 'number'" v-model="activeScan.dynamicData[field.key]" type="number" class="w-full px-3 py-1.5 border rounded text-sm outline-none focus:ring-1 focus:ring-indigo-500"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;select v-else-if="field.type === 'select'" v-model="activeScan.dynamicData[field.key]" class="w-full px-3 py-1.5 border rounded text-sm outline-none focus:ring-1 focus:ring-indigo-500"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;option value=""&gt;請選擇&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;option v-for="opt in field.options" :key="opt" :value="opt"&gt;{{ opt }}&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="block text-xs font-semibold text-slate-600"&gt;額外發送確認電郵至&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input v-model="activeScan.targetEmail" type="email" placeholder="manager@company.com" class="w-full px-3 py-1.5 border rounded text-sm outline-none focus:ring-1 focus:ring-indigo-500"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="text-xs text-slate-400"&gt;確認後會同時發送確認通知至您的信箱 ({{ currentUser.email }})&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button @click="confirmAndSaveScan" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 transition"&gt;確認無誤並發送報告&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- TAB 2: 查詢與匯出 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div v-show="currentTab === 'records'" class="space-y-4"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="bg-slate-50 p-3 rounded-lg border flex flex-col gap-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input v-model="searchQuery" type="text" placeholder="搜尋資產 ID 或人員..." class="px-3 py-1.5 border rounded text-sm outline-none"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex items-center space-x-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input v-model="exportDate" type="date" class="px-3 py-1.5 border rounded text-sm outline-none flex-1"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button @click="exportDailyCsv" class="px-3 py-1.5 bg-indigo-600 text-white rounded text-xs hover:bg-indigo-700 whitespace-nowrap"&gt;&lt;i class="fa-solid fa-envelope mr-1"&gt;&lt;/i&gt;匯出當天 CSV 到電郵&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="space-y-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div v-for="rec in filteredRecords" :key="rec.id" class="p-3 border rounded-lg bg-white shadow-sm text-sm space-y-1"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex justify-between font-bold text-slate-800"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;span class="font-mono text-indigo-600"&gt;{{ rec.assetId }}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;span class="text-xs text-slate-400 font-normal"&gt;{{ rec.timestamp }}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-xs text-slate-600"&gt;掃描者: {{ rec.scannedBy }}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div v-if="rec.targetEmail" class="text-xs text-slate-600"&gt;抄送電郵: {{ rec.targetEmail }}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-xs bg-slate-50 p-1.5 rounded border border-slate-100 flex flex-wrap gap-x-3 gap-y-1 mt-1"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;span v-for="(val, k) in rec.dynamicData" :key="k" class="text-slate-500"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;strong&gt;{{ getFieldLabel(k) }}:&lt;/strong&gt; {{ val }}</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div v-if="filteredRecords.length === 0" class="text-center text-xs text-slate-400 py-6"&gt;暫無符合條件的記錄&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- TAB 3: 管理員專區 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div v-show="currentTab === 'admin' &amp;&amp; currentUser.role === 'admin'" class="space-y-6"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- 網域白名單設置 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="border p-4 rounded-xl space-y-3 bg-white"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 class="font-bold text-sm text-slate-800"&gt;電郵網域登入白名單 (Domain Whitelist)&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex space-x-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input v-model="newDomain" type="text" placeholder="例: company.com" class="flex-1 px-3 py-1.5 border rounded text-sm outline-none"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button @click="addDomain" class="px-3 py-1.5 bg-slate-800 text-white rounded text-xs"&gt;新增&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex flex-wrap gap-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span v-for="d in globalSettings.allowedDomains" :key="d" class="bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs px-2 py-1 rounded-full flex items-center space-x-1"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;span&gt;@{{ d }}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;button @click="removeDomain(d)" class="hover:text-rose-500"&gt;&amp;times;&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- 自訂欄位管理 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="border p-4 rounded-xl space-y-3 bg-white"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 class="font-bold text-sm text-slate-800"&gt;資產動態欄位管理&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="grid grid-cols-2 gap-2 text-xs"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input v-model="newField.name" placeholder="欄位名稱 (例如: 保養到期日)" class="px-2 py-1.5 border rounded"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input v-model="newField.key" placeholder="Key (例如: warranty_date)" class="px-2 py-1.5 border rounded"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;select v-model="newField.type" class="px-2 py-1.5 border rounded col-span-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;option value="text"&gt;文字 (Text)&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;option value="number"&gt;數字 (Number)&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;option value="select"&gt;下拉式清單 (Select)&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input v-if="newField.type === 'select'" v-model="newField.optionsStr" placeholder="選項 (用逗號隔開)" class="px-2 py-1.5 border rounded col-span-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button @click="addField" class="col-span-2 py-1.5 bg-indigo-600 text-white rounded font-medium"&gt;加入欄位&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="divide-y text-xs"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div v-for="f in customFields" :key="f.id" class="py-2 flex justify-between items-center"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;span&gt;{{ f.name }} &lt;code class="text-slate-400 font-mono"&gt;({{ f.key }})&lt;/code&gt; - &lt;span class="uppercase text-indigo-600"&gt;{{ f.type }}&lt;/span&gt;&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;button @click="removeField(f.id)" class="text-rose-500 hover:underline"&gt;移除&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- 數據輸出 (CSV, JSON, XML) --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="border p-4 rounded-xl space-y-3 bg-white"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 class="font-bold text-sm text-slate-800"&gt;全域數據匯出&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;p class="text-xs text-slate-500"&gt;輸出全系統所有已盤點之資產記錄：&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex space-x-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button @click="exportData('csv')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold"&gt;匯出 CSV&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button @click="exportData('json')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold"&gt;匯出 JSON&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button @click="exportData('xml')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold"&gt;匯出 XML&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- TAB 4: OWASP 日誌檢視 --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div v-show="currentTab === 'logs'" class="space-y-3"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex justify-between items-center"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 class="font-bold text-sm text-slate-800"&gt;OWASP 安全審計日誌 (Sanitized)&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button @click="logs = []" class="text-xs text-rose-500 hover:underline"&gt;清除日誌&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="bg-slate-900 text-emerald-400 p-3 rounded-lg font-mono text-[11px] h-96 overflow-y-auto space-y-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div v-for="(log, i) in logs" :key="i" class="border-b border-slate-800 pb-1"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="text-slate-400"&gt;[{{ log.timestamp }}]&lt;/span&gt;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span :class="log.level === 'WARN' ? 'text-amber-400' : (log.level === 'ERROR' ? 'text-rose-400' : (log.level === 'AUDIT' ? 'text-cyan-400' : 'text-indigo-400'))"&gt;[{{ log.level }}]&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="text-white"&gt; {{ log.event }}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;pre class="text-slate-400 whitespace-pre-wrap"&gt;{{ JSON.stringify(log.details, null, 2) }}&lt;/pre&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div v-if="logs.length === 0" class="text-slate-600 text-center"&gt;暫無日誌記錄&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/main&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;script&gt;</p>
-<p class="p1">const { createApp, ref, computed } = Vue;</p>
-<p class="p2"><br></p>
-<p class="p1">createApp({</p>
-<p class="p1"><span class="Apple-converted-space">  </span>setup() {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// 預設唯一的管理員電郵常數</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const DEFAULT_PRIMARY_ADMIN = 'winghung.wong@gmail.com';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const currentUser = ref(null);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const currentTab = ref('scan');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const notice = ref(null);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const logs = ref([]);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const loginForm = ref({ email: '', otp: '' });</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const otpSent = ref(false);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const simulatedOtp = ref('');</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// 全域設定白名單（注意：白名單不包含 gmail.com）</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const globalSettings = ref({</p>
-<p class="p1"><span class="Apple-converted-space">      </span>allowedDomains: ['company.com', 'it.hk']</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const customFields = ref([</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ id: 1, name: '存放地點 (Location)', key: 'location', type: 'select', options: ['辦公室 10/F', '伺服器房', '倉庫 A', '遠程員工家中'] },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ id: 2, name: '狀態 (Status)', key: 'status', type: 'select', options: ['使用中 (Active)', '待維修 (Maintenance)', '報廢 (Retired)'] },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ id: 3, name: '備註 (Remarks)', key: 'remarks', type: 'text' }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>]);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const records = ref([</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{</p>
-<p class="p1"><span class="Apple-converted-space">        </span>id: 'REC-001',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>assetId: 'LAPTOP-HK-8841',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>timestamp: '2026-09-08 14:32:10',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>scannedBy: 'staff@company.com',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>targetEmail: 'WINGHUNG.wong@gmail.com',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>dynamicData: { location: '伺服器房', status: '使用中 (Active)', remarks: '運作良好' }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>]);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let html5QrCode = null;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const isScanning = ref(false);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const activeScan = ref(null);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const searchQuery = ref('');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const exportDate = ref(new Date().toISOString().split('T')[0]);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const newDomain = ref('');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const newField = ref({ name: '', key: '', type: 'text', optionsStr: '' });</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// --- OWASP 安全審計日誌處理器 ---</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const recordOwaspLog = (level, event, rawDetails = {}) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const sanitize = (val) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (typeof val === 'string') return val.replace(/[\r\n]/g, '_');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return val;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const sanitizedDetails = {};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>for (const [k, v] of Object.entries(rawDetails)) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (['otp', 'password', 'token', 'secret'].includes(k.toLowerCase())) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>sanitizedDetails[k] = '***MASKED***';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>sanitizedDetails[k] = sanitize(v);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const logEntry = {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>timestamp: new Date().toISOString(),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>level: level,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>event: sanitize(event),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>details: sanitizedDetails,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>actor: currentUser.value ? currentUser.value.email : 'Anonymous',</p>
-<p class="p1"><span class="Apple-converted-space">        </span>clientIp: '127.0.0.1'</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>logs.value.unshift(logEntry);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>console.log(`[OWASP LOG][${logEntry.level}] ${logEntry.event}`, logEntry);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const showNotice = (text, type = 'success') =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>notice.value = { text, type };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>setTimeout(() =&gt; notice.value = null, 4000);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// --- 嚴格身分驗證與 Admin 邏輯判定 ---</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const requestOtp = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const email = loginForm.value.email.trim().toLowerCase();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const domain = email.split('@')[1];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// 檢查是否為系統唯一預設管理員</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const isDefaultAdmin = (email === DEFAULT_PRIMARY_ADMIN.toLowerCase());</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!isDefaultAdmin) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 如果不是唯一管理員，嚴格檢查網域白名單</p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 特別防止任意 @gmail.com 通過</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (domain === 'gmail.com' || !globalSettings.value.allowedDomains.includes(domain)) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>recordOwaspLog('WARN', 'LOGIN_REJECTED_UNAUTHORIZED_DOMAIN_OR_EMAIL', {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>email: loginForm.value.email,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>reason: domain === 'gmail.com' ? 'Disallowed Gmail user' : 'Domain not in whitelist'</p>
-<p class="p1"><span class="Apple-converted-space">          </span>});</p>
-<p class="p1"><span class="Apple-converted-space">          </span>showNotice('此電郵未獲授權登入（不允許一般 Gmail 帳號）', 'error');</p>
-<p class="p1"><span class="Apple-converted-space">          </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// 生成隨機 6 位數 OTP</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const generated = Math.floor(100000 + Math.random() * 900000).toString();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>simulatedOtp.value = generated;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>otpSent.value = true;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>recordOwaspLog('INFO', 'AUTH_OTP_DISPATCHED', { email, roleIntent: isDefaultAdmin ? 'admin' : 'user', otp: generated });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showNotice(`一次性驗證碼已傳送到 ${loginForm.value.email}`);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const verifyOtp = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (loginForm.value.otp === simulatedOtp.value) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const email = loginForm.value.email.trim();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const isDefaultAdmin = (email.toLowerCase() === DEFAULT_PRIMARY_ADMIN.toLowerCase());</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 唯有 WINGHUNG.wong@gmail.com 才能賦予 admin 權限，其餘均為一般使用者 (user)</p>
-<p class="p1"><span class="Apple-converted-space">        </span>currentUser.value = {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>email: email,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>role: isDefaultAdmin ? 'admin' : 'user'</p>
-<p class="p1"><span class="Apple-converted-space">        </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>recordOwaspLog('AUDIT', 'AUTH_LOGIN_SUCCESS', {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>email: currentUser.value.email,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>role: currentUser.value.role,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>isPrimaryAdmin: isDefaultAdmin</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>showNotice(isDefaultAdmin ? '歡迎管理者 WINGHUNG.wong，您已獲得完整管理權限！' : '登入成功！');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>recordOwaspLog('WARN', 'AUTH_LOGIN_FAILED_INVALID_OTP', { email: loginForm.value.email });</p>
-<p class="p1"><span class="Apple-converted-space">        </span>showNotice('OTP 驗證碼錯誤，請重新確認', 'error');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const logout = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>recordOwaspLog('AUDIT', 'AUTH_LOGOUT', { email: currentUser.value.email });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>currentUser.value = null;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>otpSent.value = false;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>loginForm.value = { email: '', otp: '' };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stopScanner();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// --- 相機掃描 ---</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const startScanner = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>isScanning.value = true;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>html5QrCode = new Html5Qrcode("qr-reader");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>html5QrCode.start(</p>
-<p class="p1"><span class="Apple-converted-space">        </span>{ facingMode: "environment" },</p>
-<p class="p1"><span class="Apple-converted-space">        </span>{ fps: 10, qrbox: { width: 250, height: 250 } },</p>
-<p class="p1"><span class="Apple-converted-space">        </span>(decodedText) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>stopScanner();</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const now = new Date().toISOString().replace('T', ' ').substring(0, 19);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>activeScan.value = {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>assetId: decodedText,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>timestamp: now,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>targetEmail: '',</p>
-<p class="p1"><span class="Apple-converted-space">            </span>dynamicData: {}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>};</p>
-<p class="p1"><span class="Apple-converted-space">          </span>recordOwaspLog('INFO', 'QR_SCAN_SUCCESS', { assetId: decodedText });</p>
-<p class="p1"><span class="Apple-converted-space">          </span>showNotice(`掃描成功: ${decodedText}`);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>},</p>
-<p class="p1"><span class="Apple-converted-space">        </span>() =&gt; {}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>).catch(err =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>isScanning.value = false;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>showNotice(`鏡頭啟動失敗: ${err}`, 'error');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const stopScanner = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (html5QrCode &amp;&amp; isScanning.value) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>html5QrCode.stop().then(() =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>isScanning.value = false;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}).catch(() =&gt; {});</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const confirmAndSaveScan = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!activeScan.value) return;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const newRecord = {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>id: 'REC-' + Date.now().toString().slice(-4),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>assetId: activeScan.value.assetId,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>timestamp: activeScan.value.timestamp,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>scannedBy: currentUser.value.email,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>targetEmail: activeScan.value.targetEmail,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>dynamicData: { ...activeScan.value.dynamicData }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>records.value.unshift(newRecord);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>recordOwaspLog('AUDIT', 'ASSET_RECORD_COMMITTED', {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>assetId: newRecord.assetId,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>scannedBy: newRecord.scannedBy,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>targetEmail: newRecord.targetEmail</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>showNotice(`記錄已儲存！確認信已發送至 ${currentUser.value.email} 及 ${newRecord.targetEmail || '無抄送人'}`);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>activeScan.value = null;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>currentTab.value = 'records';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// --- 篩選與自訂欄位 ---</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const filteredRecords = computed(() =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return records.value.filter(r =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const query = searchQuery.value.toLowerCase();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return r.assetId.toLowerCase().includes(query) || r.scannedBy.toLowerCase().includes(query);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const getFieldLabel = (key) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const f = customFields.value.find(field =&gt; field.key === key);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return f ? f.name : key;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// --- 匯出功能 ---</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const exportDailyCsv = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const filtered = records.value.filter(r =&gt; r.timestamp.startsWith(exportDate.value));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (filtered.length === 0) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>showNotice(`在 ${exportDate.value} 找不到任何盤點記錄`, 'error');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>recordOwaspLog('AUDIT', 'DATA_EXPORT_DAILY_CSV', { date: exportDate.value, recipient: currentUser.value.email, count: filtered.length });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showNotice(`已將 ${exportDate.value} 之 ${filtered.length} 筆盤點 CSV 傳送至 ${currentUser.value.email}`);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const exportData = (format) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>recordOwaspLog('AUDIT', 'DATA_EXPORT_BULK', { format: format, admin: currentUser.value.email });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let content = '';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let mimeType = 'text/plain';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (format === 'json') {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>content = JSON.stringify(records.value, null, 2);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>mimeType = 'application/json';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else if (format === 'csv') {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const headers = ['ID', 'AssetID', 'Timestamp', 'ScannedBy', 'TargetEmail'];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const dynamicKeys = customFields.value.map(f =&gt; f.key);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const rows = records.value.map(r =&gt; [</p>
-<p class="p1"><span class="Apple-converted-space">          </span>r.id, r.assetId, r.timestamp, r.scannedBy, r.targetEmail || '',</p>
-<p class="p1"><span class="Apple-converted-space">          </span>...dynamicKeys.map(k =&gt; r.dynamicData[k] || '')</p>
-<p class="p1"><span class="Apple-converted-space">        </span>]);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>content = [headers.concat(dynamicKeys).join(','), ...rows.map(e =&gt; e.join(','))].join('\n');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>mimeType = 'text/csv';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else if (format === 'xml') {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let xml = '&lt;?xml version="1.0" encoding="UTF-8"?&gt;\n&lt;records&gt;\n';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>records.value.forEach(r =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>xml += `<span class="Apple-converted-space">  </span>&lt;record id="${r.id}"&gt;\n<span class="Apple-converted-space">    </span>&lt;assetId&gt;${r.assetId}&lt;/assetId&gt;\n<span class="Apple-converted-space">    </span>&lt;timestamp&gt;${r.timestamp}&lt;/timestamp&gt;\n<span class="Apple-converted-space">    </span>&lt;scannedBy&gt;${r.scannedBy}&lt;/scannedBy&gt;\n<span class="Apple-converted-space">    </span>&lt;dynamicData&gt;\n`;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>for (const [k, v] of Object.entries(r.dynamicData)) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>xml += `<span class="Apple-converted-space">      </span>&lt;${k}&gt;${v}&lt;/${k}&gt;\n`;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>xml += `<span class="Apple-converted-space">    </span>&lt;/dynamicData&gt;\n<span class="Apple-converted-space">  </span>&lt;/record&gt;\n`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p1"><span class="Apple-converted-space">        </span>xml += '&lt;/records&gt;';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>content = xml;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>mimeType = 'application/xml';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const blob = new Blob([content], { type: mimeType });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const url = URL.createObjectURL(blob);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const a = document.createElement('a');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>a.href = url;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>a.download = `it_assets_export_${Date.now()}.${format}`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>a.click();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>URL.revokeObjectURL(url);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showNotice(`全域數據已匯出為 ${format.toUpperCase()} 格式`);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// --- 管理員操作 ---</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const addDomain = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const d = newDomain.value.trim().toLowerCase().replace('@', '');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (d === 'gmail.com') {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>showNotice('安全策略限制：不允許將 public webmail (gmail.com) 加入通用白名單', 'error');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (d &amp;&amp; !globalSettings.value.allowedDomains.includes(d)) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>globalSettings.value.allowedDomains.push(d);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>recordOwaspLog('AUDIT', 'ADMIN_DOMAIN_WHITELIST_ADD', { domain: d });</p>
-<p class="p1"><span class="Apple-converted-space">        </span>newDomain.value = '';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const removeDomain = (d) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>globalSettings.value.allowedDomains = globalSettings.value.allowedDomains.filter(item =&gt; item !== d);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>recordOwaspLog('AUDIT', 'ADMIN_DOMAIN_WHITELIST_REMOVE', { domain: d });</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const addField = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!newField.value.name || !newField.value.key) return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const field = {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>id: Date.now(),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>name: newField.value.name,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>key: newField.value.key.toLowerCase(),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>type: newField.value.type,</p>
-<p class="p1"><span class="Apple-converted-space">        </span>options: newField.value.type === 'select' ? newField.value.optionsStr.split(',').map(s =&gt; s.trim()) : []</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>customFields.value.push(field);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>recordOwaspLog('AUDIT', 'ADMIN_CUSTOM_FIELD_ADD', { field: field.name, key: field.key });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>newField.value = { name: '', key: '', type: 'text', optionsStr: '' };</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const removeField = (id) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>customFields.value = customFields.value.filter(f =&gt; f.id !== id);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>recordOwaspLog('AUDIT', 'ADMIN_CUSTOM_FIELD_REMOVE', { fieldId: id });</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>return {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>currentUser, currentTab, notice, logs, loginForm, otpSent, simulatedOtp,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>globalSettings, customFields, records, isScanning, activeScan,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>searchQuery, exportDate, newDomain, newField, filteredRecords,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>requestOtp, verifyOtp, logout, startScanner, stopScanner,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>confirmAndSaveScan, exportDailyCsv, exportData, addDomain, removeDomain,</p>
-<p class="p1"><span class="Apple-converted-space">      </span>addField, removeField, getFieldLabel</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1">}).mount('#app');</p>
-<p class="p1">&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+<div id="app" class="max-w-md mx-auto min-h-screen bg-white shadow-xl flex flex-col sm:max-w-xl">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white p-4 flex justify-between items-center sticky top-0 z-50">
+    <div class="flex items-center space-x-2">
+      <i class="fa-solid fa-boxes-stacked text-indigo-400 text-xl"></i>
+      <span class="font-bold text-lg">AssetTracker</span>
+    </div>
+    <div v-if="currentUser" class="flex items-center space-x-3 text-xs">
+      <span class="bg-slate-800 px-2 py-1 rounded border border-slate-700">
+        {{ currentUser.email }} ({{ currentUser.role === 'admin' ? '系統唯一管理員' : '一般使用者' }})
+      </span>
+      <button @click="logout" class="text-rose-400 hover:underline"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+    </div>
+  </header>
+
+  <!-- Notification Banner -->
+  <div v-if="notice" :class="notice.type === 'error' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'" class="p-3 border-b text-sm flex justify-between items-center">
+    <span>{{ notice.text }}</span>
+    <button @click="notice = null" class="text-slate-400 hover:text-slate-700">&times;</button>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 p-4 overflow-y-auto">
+
+    <!-- 1. 登入介面 (OTP 機制) -->
+    <section v-if="!currentUser" class="py-8 space-y-6">
+      <div class="text-center">
+        <h2 class="text-2xl font-bold text-slate-800">登入系統</h2>
+        <p class="text-sm text-slate-500 mt-1">請輸入公司電郵獲取一次性登入密碼 (OTP)</p>
+      </div>
+
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">公司電郵</label>
+          <input v-model="loginForm.email" :disabled="otpSent" type="email" placeholder="WINGHUNG.wong@gmail.com 或 staff@company.com" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+
+        <div v-if="otpSent">
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">6 位數 OTP 驗證碼</label>
+          <input v-model="loginForm.otp" type="text" maxlength="6" placeholder="123456" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none tracking-widest text-center font-mono text-lg">
+          <p class="text-xs text-indigo-600 mt-1">模擬提示：OTP 驗證碼已生成為 <strong>{{ simulatedOtp }}</strong></p>
+        </div>
+
+        <button v-if="!otpSent" @click="requestOtp" class="w-full py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition">發送 OTP 驗證碼</button>
+        <button v-else @click="verifyOtp" class="w-full py-2.5 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 transition">驗證並登入</button>
+      </div>
+
+      <div class="text-xs text-slate-500 bg-slate-100 p-3 rounded-lg space-y-1">
+        <div><strong>預設唯一 Admin:</strong> <code class="text-indigo-600 font-mono">WINGHUNG.wong@gmail.com</code></div>
+        <div><strong>企業白名單網域:</strong> <span class="font-mono">{{ globalSettings.allowedDomains.join(', ') }}</span></div>
+        <div class="text-[11px] text-rose-500">* 注意：系統不允許其他任何 @gmail.com 帳號登入。</div>
+      </div>
+    </section>
+
+    <!-- 2. 已登入操作介面 -->
+    <section v-else class="space-y-6">
+
+      <!-- Navigation Bar -->
+      <div class="flex border-b border-slate-200 text-sm">
+        <button @click="currentTab = 'scan'" :class="currentTab === 'scan' ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold' : 'text-slate-500'" class="pb-2 px-4">盤點掃描</button>
+        <button @click="currentTab = 'records'" :class="currentTab === 'records' ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold' : 'text-slate-500'" class="pb-2 px-4">搜尋記錄 / 匯出</button>
+        <button v-if="currentUser.role === 'admin'" @click="currentTab = 'admin'" :class="currentTab === 'admin' ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold' : 'text-slate-500'" class="pb-2 px-4">系統管理</button>
+        <button @click="currentTab = 'logs'" :class="currentTab === 'logs' ? 'border-b-2 border-indigo-600 text-indigo-600 font-semibold' : 'text-slate-500'" class="pb-2 px-4">OWASP 日誌</button>
+      </div>
+
+      <!-- TAB 1: 掃描介面 -->
+      <div v-show="currentTab === 'scan'" class="space-y-4">
+        <div class="border border-slate-300 rounded-xl overflow-hidden bg-slate-900 relative">
+          <div id="qr-reader" class="w-full"></div>
+          <div class="p-3 bg-slate-800 text-center flex justify-center space-x-2">
+            <button v-if="!isScanning" @click="startScanner" class="px-4 py-1.5 bg-indigo-600 text-white rounded text-xs font-semibold hover:bg-indigo-700"><i class="fa-solid fa-camera mr-1"></i>啟動鏡頭掃描</button>
+            <button v-else @click="stopScanner" class="px-4 py-1.5 bg-rose-600 text-white rounded text-xs font-semibold hover:bg-rose-700">關閉鏡頭</button>
+          </div>
+        </div>
+
+        <!-- 掃描結果表單 -->
+        <div v-if="activeScan" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm border-b pb-2">校對資產資料</h3>
+          
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase">資產 QR Code ID</label>
+            <input :value="activeScan.assetId" disabled class="w-full px-3 py-1.5 bg-slate-200 border rounded text-sm font-mono text-slate-700">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase">掃描時間 (即時產生)</label>
+            <input :value="activeScan.timestamp" disabled class="w-full px-3 py-1.5 bg-slate-200 border rounded text-sm text-slate-700">
+          </div>
+
+          <!-- 動態自訂欄位 -->
+          <div v-for="field in customFields" :key="field.id">
+            <label class="block text-xs font-semibold text-slate-600">{{ field.name }}</label>
+            <input v-if="field.type === 'text'" v-model="activeScan.dynamicData[field.key]" type="text" class="w-full px-3 py-1.5 border rounded text-sm outline-none focus:ring-1 focus:ring-indigo-500">
+            <input v-else-if="field.type === 'number'" v-model="activeScan.dynamicData[field.key]" type="number" class="w-full px-3 py-1.5 border rounded text-sm outline-none focus:ring-1 focus:ring-indigo-500">
+            <select v-else-if="field.type === 'select'" v-model="activeScan.dynamicData[field.key]" class="w-full px-3 py-1.5 border rounded text-sm outline-none focus:ring-1 focus:ring-indigo-500">
+              <option value="">請選擇</option>
+              <option v-for="opt in field.options" :key="opt" :value="opt">{{ opt }}</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600">額外發送確認電郵至</label>
+            <input v-model="activeScan.targetEmail" type="email" placeholder="manager@company.com" class="w-full px-3 py-1.5 border rounded text-sm outline-none focus:ring-1 focus:ring-indigo-500">
+            <span class="text-xs text-slate-400">確認後會同時發送確認通知至您的信箱 ({{ currentUser.email }})</span>
+          </div>
+
+          <button @click="confirmAndSaveScan" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold hover:bg-emerald-700 transition">確認無誤並發送報告</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: 查詢與匯出 -->
+      <div v-show="currentTab === 'records'" class="space-y-4">
+        <div class="bg-slate-50 p-3 rounded-lg border flex flex-col gap-2">
+          <input v-model="searchQuery" type="text" placeholder="搜尋資產 ID 或人員..." class="px-3 py-1.5 border rounded text-sm outline-none">
+          <div class="flex items-center space-x-2">
+            <input v-model="exportDate" type="date" class="px-3 py-1.5 border rounded text-sm outline-none flex-1">
+            <button @click="exportDailyCsv" class="px-3 py-1.5 bg-indigo-600 text-white rounded text-xs hover:bg-indigo-700 whitespace-nowrap"><i class="fa-solid fa-envelope mr-1"></i>匯出當天 CSV 到電郵</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div v-for="rec in filteredRecords" :key="rec.id" class="p-3 border rounded-lg bg-white shadow-sm text-sm space-y-1">
+            <div class="flex justify-between font-bold text-slate-800">
+              <span class="font-mono text-indigo-600">{{ rec.assetId }}</span>
+              <span class="text-xs text-slate-400 font-normal">{{ rec.timestamp }}</span>
+            </div>
+            <div class="text-xs text-slate-600">掃描者: {{ rec.scannedBy }}</div>
+            <div v-if="rec.targetEmail" class="text-xs text-slate-600">抄送電郵: {{ rec.targetEmail }}</div>
+            <div class="text-xs bg-slate-50 p-1.5 rounded border border-slate-100 flex flex-wrap gap-x-3 gap-y-1 mt-1">
+              <span v-for="(val, k) in rec.dynamicData" :key="k" class="text-slate-500">
+                <strong>{{ getFieldLabel(k) }}:</strong> {{ val }}
+              </span>
+            </div>
+          </div>
+          <div v-if="filteredRecords.length === 0" class="text-center text-xs text-slate-400 py-6">暫無符合條件的記錄</div>
+        </div>
+      </div>
+
+      <!-- TAB 3: 管理員專區 -->
+      <div v-show="currentTab === 'admin' && currentUser.role === 'admin'" class="space-y-6">
+        <!-- 網域白名單設置 -->
+        <div class="border p-4 rounded-xl space-y-3 bg-white">
+          <h3 class="font-bold text-sm text-slate-800">電郵網域登入白名單 (Domain Whitelist)</h3>
+          <div class="flex space-x-2">
+            <input v-model="newDomain" type="text" placeholder="例: company.com" class="flex-1 px-3 py-1.5 border rounded text-sm outline-none">
+            <button @click="addDomain" class="px-3 py-1.5 bg-slate-800 text-white rounded text-xs">新增</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span v-for="d in globalSettings.allowedDomains" :key="d" class="bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs px-2 py-1 rounded-full flex items-center space-x-1">
+              <span>@{{ d }}</span>
+              <button @click="removeDomain(d)" class="hover:text-rose-500">&times;</button>
+            </span>
+          </div>
+        </div>
+
+        <!-- 自訂欄位管理 -->
+        <div class="border p-4 rounded-xl space-y-3 bg-white">
+          <h3 class="font-bold text-sm text-slate-800">資產動態欄位管理</h3>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <input v-model="newField.name" placeholder="欄位名稱 (例如: 保養到期日)" class="px-2 py-1.5 border rounded">
+            <input v-model="newField.key" placeholder="Key (例如: warranty_date)" class="px-2 py-1.5 border rounded">
+            <select v-model="newField.type" class="px-2 py-1.5 border rounded col-span-2">
+              <option value="text">文字 (Text)</option>
+              <option value="number">數字 (Number)</option>
+              <option value="select">下拉式清單 (Select)</option>
+            </select>
+            <input v-if="newField.type === 'select'" v-model="newField.optionsStr" placeholder="選項 (用逗號隔開)" class="px-2 py-1.5 border rounded col-span-2">
+            <button @click="addField" class="col-span-2 py-1.5 bg-indigo-600 text-white rounded font-medium">加入欄位</button>
+          </div>
+
+          <div class="divide-y text-xs">
+            <div v-for="f in customFields" :key="f.id" class="py-2 flex justify-between items-center">
+              <span>{{ f.name }} <code class="text-slate-400 font-mono">({{ f.key }})</code> - <span class="uppercase text-indigo-600">{{ f.type }}</span></span>
+              <button @click="removeField(f.id)" class="text-rose-500 hover:underline">移除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 數據輸出 (CSV, JSON, XML) -->
+        <div class="border p-4 rounded-xl space-y-3 bg-white">
+          <h3 class="font-bold text-sm text-slate-800">全域數據匯出</h3>
+          <p class="text-xs text-slate-500">輸出全系統所有已盤點之資產記錄：</p>
+          <div class="flex space-x-2">
+            <button @click="exportData('csv')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold">匯出 CSV</button>
+            <button @click="exportData('json')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold">匯出 JSON</button>
+            <button @click="exportData('xml')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold">匯出 XML</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: OWASP 日誌檢視 -->
+      <div v-show="currentTab === 'logs'" class="space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-sm text-slate-800">OWASP 安全審計日誌 (Sanitized)</h3>
+          <button @click="logs = []" class="text-xs text-rose-500 hover:underline">清除日誌</button>
+        </div>
+        <div class="bg-slate-900 text-emerald-400 p-3 rounded-lg font-mono text-[11px] h-96 overflow-y-auto space-y-2">
+          <div v-for="(log, i) in logs" :key="i" class="border-b border-slate-800 pb-1">
+            <span class="text-slate-400">[{{ log.timestamp }}]</span> 
+            <span :class="log.level === 'WARN' ? 'text-amber-400' : (log.level === 'ERROR' ? 'text-rose-400' : (log.level === 'AUDIT' ? 'text-cyan-400' : 'text-indigo-400'))">[{{ log.level }}]</span>
+            <span class="text-white"> {{ log.event }}</span>
+            <pre class="text-slate-400 whitespace-pre-wrap">{{ JSON.stringify(log.details, null, 2) }}</pre>
+          </div>
+          <div v-if="logs.length === 0" class="text-slate-600 text-center">暫無日誌記錄</div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<script>
+const { createApp, ref, computed } = Vue;
+
+createApp({
+  setup() {
+    // 預設唯一的管理員電郵常數
+    const DEFAULT_PRIMARY_ADMIN = 'winghung.wong@gmail.com';
+
+    const currentUser = ref(null);
+    const currentTab = ref('scan');
+    const notice = ref(null);
+    const logs = ref([]);
+
+    const loginForm = ref({ email: '', otp: '' });
+    const otpSent = ref(false);
+    const simulatedOtp = ref('');
+
+    // 全域設定白名單（注意：白名單不包含 gmail.com）
+    const globalSettings = ref({
+      allowedDomains: ['company.com', 'it.hk']
+    });
+
+    const customFields = ref([
+      { id: 1, name: '存放地點 (Location)', key: 'location', type: 'select', options: ['辦公室 10/F', '伺服器房', '倉庫 A', '遠程員工家中'] },
+      { id: 2, name: '狀態 (Status)', key: 'status', type: 'select', options: ['使用中 (Active)', '待維修 (Maintenance)', '報廢 (Retired)'] },
+      { id: 3, name: '備註 (Remarks)', key: 'remarks', type: 'text' }
+    ]);
+
+    const records = ref([
+      {
+        id: 'REC-001',
+        assetId: 'LAPTOP-HK-8841',
+        timestamp: '2026-09-08 14:32:10',
+        scannedBy: 'staff@company.com',
+        targetEmail: 'WINGHUNG.wong@gmail.com',
+        dynamicData: { location: '伺服器房', status: '使用中 (Active)', remarks: '運作良好' }
+      }
+    ]);
+
+    let html5QrCode = null;
+    const isScanning = ref(false);
+    const activeScan = ref(null);
+
+    const searchQuery = ref('');
+    const exportDate = ref(new Date().toISOString().split('T')[0]);
+
+    const newDomain = ref('');
+    const newField = ref({ name: '', key: '', type: 'text', optionsStr: '' });
+
+    // --- OWASP 安全審計日誌處理器 ---
+    const recordOwaspLog = (level, event, rawDetails = {}) => {
+      const sanitize = (val) => {
+        if (typeof val === 'string') return val.replace(/[\r\n]/g, '_');
+        return val;
+      };
+
+      const sanitizedDetails = {};
+      for (const [k, v] of Object.entries(rawDetails)) {
+        if (['otp', 'password', 'token', 'secret'].includes(k.toLowerCase())) {
+          sanitizedDetails[k] = '***MASKED***';
+        } else {
+          sanitizedDetails[k] = sanitize(v);
+        }
+      }
+
+      const logEntry = {
+        timestamp: new Date().toISOString(),
+        level: level,
+        event: sanitize(event),
+        details: sanitizedDetails,
+        actor: currentUser.value ? currentUser.value.email : 'Anonymous',
+        clientIp: '127.0.0.1'
+      };
+
+      logs.value.unshift(logEntry);
+      console.log(`[OWASP LOG][${logEntry.level}] ${logEntry.event}`, logEntry);
+    };
+
+    const showNotice = (text, type = 'success') => {
+      notice.value = { text, type };
+      setTimeout(() => notice.value = null, 4000);
+    };
+
+    // --- 嚴格身分驗證與 Admin 邏輯判定 ---
+    const requestOtp = () => {
+      const email = loginForm.value.email.trim().toLowerCase();
+      const domain = email.split('@')[1];
+
+      // 檢查是否為系統唯一預設管理員
+      const isDefaultAdmin = (email === DEFAULT_PRIMARY_ADMIN.toLowerCase());
+
+      if (!isDefaultAdmin) {
+        // 如果不是唯一管理員，嚴格檢查網域白名單
+        // 特別防止任意 @gmail.com 通過
+        if (domain === 'gmail.com' || !globalSettings.value.allowedDomains.includes(domain)) {
+          recordOwaspLog('WARN', 'LOGIN_REJECTED_UNAUTHORIZED_DOMAIN_OR_EMAIL', {
+            email: loginForm.value.email,
+            reason: domain === 'gmail.com' ? 'Disallowed Gmail user' : 'Domain not in whitelist'
+          });
+          showNotice('此電郵未獲授權登入（不允許一般 Gmail 帳號）', 'error');
+          return;
+        }
+      }
+
+      // 生成隨機 6 位數 OTP
+      const generated = Math.floor(100000 + Math.random() * 900000).toString();
+      simulatedOtp.value = generated;
+      otpSent.value = true;
+
+      recordOwaspLog('INFO', 'AUTH_OTP_DISPATCHED', { email, roleIntent: isDefaultAdmin ? 'admin' : 'user', otp: generated });
+      showNotice(`一次性驗證碼已傳送到 ${loginForm.value.email}`);
+    };
+
+    const verifyOtp = () => {
+      if (loginForm.value.otp === simulatedOtp.value) {
+        const email = loginForm.value.email.trim();
+        const isDefaultAdmin = (email.toLowerCase() === DEFAULT_PRIMARY_ADMIN.toLowerCase());
+
+        // 唯有 WINGHUNG.wong@gmail.com 才能賦予 admin 權限，其餘均為一般使用者 (user)
+        currentUser.value = {
+          email: email,
+          role: isDefaultAdmin ? 'admin' : 'user'
+        };
+
+        recordOwaspLog('AUDIT', 'AUTH_LOGIN_SUCCESS', {
+          email: currentUser.value.email,
+          role: currentUser.value.role,
+          isPrimaryAdmin: isDefaultAdmin
+        });
+
+        showNotice(isDefaultAdmin ? '歡迎管理者 WINGHUNG.wong，您已獲得完整管理權限！' : '登入成功！');
+      } else {
+        recordOwaspLog('WARN', 'AUTH_LOGIN_FAILED_INVALID_OTP', { email: loginForm.value.email });
+        showNotice('OTP 驗證碼錯誤，請重新確認', 'error');
+      }
+    };
+
+    const logout = () => {
+      recordOwaspLog('AUDIT', 'AUTH_LOGOUT', { email: currentUser.value.email });
+      currentUser.value = null;
+      otpSent.value = false;
+      loginForm.value = { email: '', otp: '' };
+      stopScanner();
+    };
+
+    // --- 相機掃描 ---
+    const startScanner = () => {
+      isScanning.value = true;
+      html5QrCode = new Html5Qrcode("qr-reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        (decodedText) => {
+          stopScanner();
+          const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
+          activeScan.value = {
+            assetId: decodedText,
+            timestamp: now,
+            targetEmail: '',
+            dynamicData: {}
+          };
+          recordOwaspLog('INFO', 'QR_SCAN_SUCCESS', { assetId: decodedText });
+          showNotice(`掃描成功: ${decodedText}`);
+        },
+        () => {}
+      ).catch(err => {
+        isScanning.value = false;
+        showNotice(`鏡頭啟動失敗: ${err}`, 'error');
+      });
+    };
+
+    const stopScanner = () => {
+      if (html5QrCode && isScanning.value) {
+        html5QrCode.stop().then(() => {
+          isScanning.value = false;
+        }).catch(() => {});
+      }
+    };
+
+    const confirmAndSaveScan = () => {
+      if (!activeScan.value) return;
+
+      const newRecord = {
+        id: 'REC-' + Date.now().toString().slice(-4),
+        assetId: activeScan.value.assetId,
+        timestamp: activeScan.value.timestamp,
+        scannedBy: currentUser.value.email,
+        targetEmail: activeScan.value.targetEmail,
+        dynamicData: { ...activeScan.value.dynamicData }
+      };
+
+      records.value.unshift(newRecord);
+      recordOwaspLog('AUDIT', 'ASSET_RECORD_COMMITTED', {
+        assetId: newRecord.assetId,
+        scannedBy: newRecord.scannedBy,
+        targetEmail: newRecord.targetEmail
+      });
+
+      showNotice(`記錄已儲存！確認信已發送至 ${currentUser.value.email} 及 ${newRecord.targetEmail || '無抄送人'}`);
+      activeScan.value = null;
+      currentTab.value = 'records';
+    };
+
+    // --- 篩選與自訂欄位 ---
+    const filteredRecords = computed(() => {
+      return records.value.filter(r => {
+        const query = searchQuery.value.toLowerCase();
+        return r.assetId.toLowerCase().includes(query) || r.scannedBy.toLowerCase().includes(query);
+      });
+    });
+
+    const getFieldLabel = (key) => {
+      const f = customFields.value.find(field => field.key === key);
+      return f ? f.name : key;
+    };
+
+    // --- 匯出功能 ---
+    const exportDailyCsv = () => {
+      const filtered = records.value.filter(r => r.timestamp.startsWith(exportDate.value));
+      if (filtered.length === 0) {
+        showNotice(`在 ${exportDate.value} 找不到任何盤點記錄`, 'error');
+        return;
+      }
+      recordOwaspLog('AUDIT', 'DATA_EXPORT_DAILY_CSV', { date: exportDate.value, recipient: currentUser.value.email, count: filtered.length });
+      showNotice(`已將 ${exportDate.value} 之 ${filtered.length} 筆盤點 CSV 傳送至 ${currentUser.value.email}`);
+    };
+
+    const exportData = (format) => {
+      recordOwaspLog('AUDIT', 'DATA_EXPORT_BULK', { format: format, admin: currentUser.value.email });
+      let content = '';
+      let mimeType = 'text/plain';
+
+      if (format === 'json') {
+        content = JSON.stringify(records.value, null, 2);
+        mimeType = 'application/json';
+      } else if (format === 'csv') {
+        const headers = ['ID', 'AssetID', 'Timestamp', 'ScannedBy', 'TargetEmail'];
+        const dynamicKeys = customFields.value.map(f => f.key);
+        const rows = records.value.map(r => [
+          r.id, r.assetId, r.timestamp, r.scannedBy, r.targetEmail || '',
+          ...dynamicKeys.map(k => r.dynamicData[k] || '')
+        ]);
+        content = [headers.concat(dynamicKeys).join(','), ...rows.map(e => e.join(','))].join('\n');
+        mimeType = 'text/csv';
+      } else if (format === 'xml') {
+        let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<records>\n';
+        records.value.forEach(r => {
+          xml += `  <record id="${r.id}">\n    <assetId>${r.assetId}</assetId>\n    <timestamp>${r.timestamp}</timestamp>\n    <scannedBy>${r.scannedBy}</scannedBy>\n    <dynamicData>\n`;
+          for (const [k, v] of Object.entries(r.dynamicData)) {
+            xml += `      <${k}>${v}</${k}>\n`;
+          }
+          xml += `    </dynamicData>\n  </record>\n`;
+        });
+        xml += '</records>';
+        content = xml;
+        mimeType = 'application/xml';
+      }
+
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `it_assets_export_${Date.now()}.${format}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotice(`全域數據已匯出為 ${format.toUpperCase()} 格式`);
+    };
+
+    // --- 管理員操作 ---
+    const addDomain = () => {
+      const d = newDomain.value.trim().toLowerCase().replace('@', '');
+      if (d === 'gmail.com') {
+        showNotice('安全策略限制：不允許將 public webmail (gmail.com) 加入通用白名單', 'error');
+        return;
+      }
+      if (d && !globalSettings.value.allowedDomains.includes(d)) {
+        globalSettings.value.allowedDomains.push(d);
+        recordOwaspLog('AUDIT', 'ADMIN_DOMAIN_WHITELIST_ADD', { domain: d });
+        newDomain.value = '';
+      }
+    };
+
+    const removeDomain = (d) => {
+      globalSettings.value.allowedDomains = globalSettings.value.allowedDomains.filter(item => item !== d);
+      recordOwaspLog('AUDIT', 'ADMIN_DOMAIN_WHITELIST_REMOVE', { domain: d });
+    };
+
+    const addField = () => {
+      if (!newField.value.name || !newField.value.key) return;
+      const field = {
+        id: Date.now(),
+        name: newField.value.name,
+        key: newField.value.key.toLowerCase(),
+        type: newField.value.type,
+        options: newField.value.type === 'select' ? newField.value.optionsStr.split(',').map(s => s.trim()) : []
+      };
+      customFields.value.push(field);
+      recordOwaspLog('AUDIT', 'ADMIN_CUSTOM_FIELD_ADD', { field: field.name, key: field.key });
+      newField.value = { name: '', key: '', type: 'text', optionsStr: '' };
+    };
+
+    const removeField = (id) => {
+      customFields.value = customFields.value.filter(f => f.id !== id);
+      recordOwaspLog('AUDIT', 'ADMIN_CUSTOM_FIELD_REMOVE', { fieldId: id });
+    };
+
+    return {
+      currentUser, currentTab, notice, logs, loginForm, otpSent, simulatedOtp,
+      globalSettings, customFields, records, isScanning, activeScan,
+      searchQuery, exportDate, newDomain, newField, filteredRecords,
+      requestOtp, verifyOtp, logout, startScanner, stopScanner,
+      confirmAndSaveScan, exportDailyCsv, exportData, addDomain, removeDomain,
+      addField, removeField, getFieldLabel
+    };
+  }
+}).mount('#app');
+</script>
 </body>
 </html>
