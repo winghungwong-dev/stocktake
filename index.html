@@ -24,7 +24,7 @@
     </div>
     <div v-if="currentUser" class="flex items-center space-x-3 text-xs">
       <span class="bg-slate-800 px-2 py-1 rounded border border-slate-700">
-        {{ currentUser.email }} ({{ currentUser.role === 'admin' ? '系統唯一管理員' : '一般使用者' }})
+        {{ currentUser.email }} ({{ currentUser.role === 'admin' ? '唯一管理員' : '一般使用者' }})
       </span>
       <button @click="logout" class="text-rose-400 hover:underline"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
     </div>
@@ -104,7 +104,7 @@
             <input :value="activeScan.timestamp" disabled class="w-full px-3 py-1.5 bg-slate-200 border rounded text-sm text-slate-700">
           </div>
 
-          <!-- 動態自訂欄位 -->
+          <!-- 動態自訂欄位 (依順序渲染) -->
           <div v-for="field in customFields" :key="field.id">
             <label class="block text-xs font-semibold text-slate-600">{{ field.name }}</label>
             <input v-if="field.type === 'text'" v-model="activeScan.dynamicData[field.key]" type="text" class="w-full px-3 py-1.5 border rounded text-sm outline-none focus:ring-1 focus:ring-indigo-500">
@@ -170,9 +170,15 @@
           </div>
         </div>
 
-        <!-- 自訂欄位管理 -->
+        <!-- 自訂欄位管理 (不可修改、支援 Sort Order 上下移動) -->
         <div class="border p-4 rounded-xl space-y-3 bg-white">
-          <h3 class="font-bold text-sm text-slate-800">資產動態欄位管理</h3>
+          <div class="flex justify-between items-center">
+            <h3 class="font-bold text-sm text-slate-800">資產動態欄位管理</h3>
+            <span class="text-[11px] text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+              <i class="fa-solid fa-lock mr-1"></i>建立後不可修改，僅能排序或刪除
+            </span>
+          </div>
+          
           <div class="grid grid-cols-2 gap-2 text-xs">
             <input v-model="newField.name" placeholder="欄位名稱 (例如: 保養到期日)" class="px-2 py-1.5 border rounded">
             <input v-model="newField.key" placeholder="Key (例如: warranty_date)" class="px-2 py-1.5 border rounded">
@@ -182,34 +188,68 @@
               <option value="select">下拉式清單 (Select)</option>
             </select>
             <input v-if="newField.type === 'select'" v-model="newField.optionsStr" placeholder="選項 (用逗號隔開)" class="px-2 py-1.5 border rounded col-span-2">
-            <button @click="addField" class="col-span-2 py-1.5 bg-indigo-600 text-white rounded font-medium">加入欄位</button>
+            <button @click="addField" class="col-span-2 py-1.5 bg-indigo-600 text-white rounded font-medium hover:bg-indigo-700 transition">加入欄位 (加入後鎖定)</button>
           </div>
 
-          <div class="divide-y text-xs">
-            <div v-for="f in customFields" :key="f.id" class="py-2 flex justify-between items-center">
-              <span>{{ f.name }} <code class="text-slate-400 font-mono">({{ f.key }})</code> - <span class="uppercase text-indigo-600">{{ f.type }}</span></span>
-              <button @click="removeField(f.id)" class="text-rose-500 hover:underline">移除</button>
+          <!-- 欄位清單與排序功能 -->
+          <div class="divide-y text-xs border-t pt-2 mt-2">
+            <div v-for="(f, index) in customFields" :key="f.id" class="py-2.5 flex justify-between items-center">
+              <div class="space-y-0.5">
+                <div class="font-medium text-slate-800 flex items-center space-x-1.5">
+                  <span class="w-4 h-4 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-[10px] font-mono">{{ index + 1 }}</span>
+                  <span>{{ f.name }}</span>
+                  <span class="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-500 rounded font-mono uppercase">{{ f.type }}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 font-mono">key: {{ f.key }}</div>
+              </div>
+
+              <!-- 排序控制 (上移/下移) 及移除 -->
+              <div class="flex items-center space-x-1">
+                <button 
+                  @click="moveField(index, -1)" 
+                  :disabled="index === 0" 
+                  class="w-6 h-6 rounded border flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent" 
+                  title="上移">
+                  <i class="fa-solid fa-arrow-up text-[10px]"></i>
+                </button>
+                <button 
+                  @click="moveField(index, 1)" 
+                  :disabled="index === customFields.length - 1" 
+                  class="w-6 h-6 rounded border flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent" 
+                  title="下移">
+                  <i class="fa-solid fa-arrow-down text-[10px]"></i>
+                </button>
+                <button @click="removeField(f.id)" class="w-6 h-6 rounded border border-rose-200 text-rose-500 hover:bg-rose-50 flex items-center justify-center ml-1" title="刪除欄位">
+                  <i class="fa-solid fa-trash-can text-[10px]"></i>
+                </button>
+              </div>
             </div>
+            <div v-if="customFields.length === 0" class="text-center text-slate-400 py-3">暫無任何自訂欄位</div>
           </div>
         </div>
 
         <!-- 數據輸出 (CSV, JSON, XML) -->
         <div class="border p-4 rounded-xl space-y-3 bg-white">
           <h3 class="font-bold text-sm text-slate-800">全域數據匯出</h3>
-          <p class="text-xs text-slate-500">輸出全系統所有已盤點之資產記錄：</p>
+          <p class="text-xs text-slate-500">輸出全系統所有已盤點之資產記錄（依動態欄位排序輸出）：</p>
           <div class="flex space-x-2">
-            <button @click="exportData('csv')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold">匯出 CSV</button>
-            <button @click="exportData('json')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold">匯出 JSON</button>
-            <button @click="exportData('xml')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold">匯出 XML</button>
+            <button @click="exportData('csv')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold hover:bg-slate-900">匯出 CSV</button>
+            <button @click="exportData('json')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold hover:bg-slate-900">匯出 JSON</button>
+            <button @click="exportData('xml')" class="flex-1 py-2 bg-slate-800 text-white rounded text-xs font-semibold hover:bg-slate-900">匯出 XML</button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 4: OWASP 日誌檢視 -->
+      <!-- TAB 4: OWASP 日誌檢視與匯出 -->
       <div v-show="currentTab === 'logs'" class="space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="font-bold text-sm text-slate-800">OWASP 安全審計日誌 (Sanitized)</h3>
-          <button @click="logs = []" class="text-xs text-rose-500 hover:underline">清除日誌</button>
+          <div class="flex space-x-2">
+            <button @click="exportLogsJson" class="px-2.5 py-1 bg-indigo-600 text-white rounded text-xs hover:bg-indigo-700 transition">
+              <i class="fa-solid fa-download mr-1"></i>匯出日誌 (JSON)
+            </button>
+            <button @click="logs = []" class="text-xs text-rose-500 hover:underline px-1">清除日誌</button>
+          </div>
         </div>
         <div class="bg-slate-900 text-emerald-400 p-3 rounded-lg font-mono text-[11px] h-96 overflow-y-auto space-y-2">
           <div v-for="(log, i) in logs" :key="i" class="border-b border-slate-800 pb-1">
@@ -231,7 +271,6 @@ const { createApp, ref, computed } = Vue;
 
 createApp({
   setup() {
-    // 預設唯一的管理員電郵常數
     const DEFAULT_PRIMARY_ADMIN = 'winghung.wong@gmail.com';
 
     const currentUser = ref(null);
@@ -243,11 +282,11 @@ createApp({
     const otpSent = ref(false);
     const simulatedOtp = ref('');
 
-    // 全域設定白名單（注意：白名單不包含 gmail.com）
     const globalSettings = ref({
       allowedDomains: ['company.com', 'it.hk']
     });
 
+    // 支援排序的動態自訂欄位清單
     const customFields = ref([
       { id: 1, name: '存放地點 (Location)', key: 'location', type: 'select', options: ['辦公室 10/F', '伺服器房', '倉庫 A', '遠程員工家中'] },
       { id: 2, name: '狀態 (Status)', key: 'status', type: 'select', options: ['使用中 (Active)', '待維修 (Maintenance)', '報廢 (Retired)'] },
@@ -275,7 +314,7 @@ createApp({
     const newDomain = ref('');
     const newField = ref({ name: '', key: '', type: 'text', optionsStr: '' });
 
-    // --- OWASP 安全審計日誌處理器 ---
+    // OWASP 安全日誌審計紀錄器
     const recordOwaspLog = (level, event, rawDetails = {}) => {
       const sanitize = (val) => {
         if (typeof val === 'string') return val.replace(/[\r\n]/g, '_');
@@ -309,17 +348,13 @@ createApp({
       setTimeout(() => notice.value = null, 4000);
     };
 
-    // --- 嚴格身分驗證與 Admin 邏輯判定 ---
+    // 身分驗證流程
     const requestOtp = () => {
       const email = loginForm.value.email.trim().toLowerCase();
       const domain = email.split('@')[1];
-
-      // 檢查是否為系統唯一預設管理員
       const isDefaultAdmin = (email === DEFAULT_PRIMARY_ADMIN.toLowerCase());
 
       if (!isDefaultAdmin) {
-        // 如果不是唯一管理員，嚴格檢查網域白名單
-        // 特別防止任意 @gmail.com 通過
         if (domain === 'gmail.com' || !globalSettings.value.allowedDomains.includes(domain)) {
           recordOwaspLog('WARN', 'LOGIN_REJECTED_UNAUTHORIZED_DOMAIN_OR_EMAIL', {
             email: loginForm.value.email,
@@ -330,7 +365,6 @@ createApp({
         }
       }
 
-      // 生成隨機 6 位數 OTP
       const generated = Math.floor(100000 + Math.random() * 900000).toString();
       simulatedOtp.value = generated;
       otpSent.value = true;
@@ -344,7 +378,6 @@ createApp({
         const email = loginForm.value.email.trim();
         const isDefaultAdmin = (email.toLowerCase() === DEFAULT_PRIMARY_ADMIN.toLowerCase());
 
-        // 唯有 WINGHUNG.wong@gmail.com 才能賦予 admin 權限，其餘均為一般使用者 (user)
         currentUser.value = {
           email: email,
           role: isDefaultAdmin ? 'admin' : 'user'
@@ -356,7 +389,7 @@ createApp({
           isPrimaryAdmin: isDefaultAdmin
         });
 
-        showNotice(isDefaultAdmin ? '歡迎管理者 WINGHUNG.wong，您已獲得完整管理權限！' : '登入成功！');
+        showNotice(isDefaultAdmin ? '歡迎管理者 WINGHUNG.wong，已進入管理模式！' : '登入成功！');
       } else {
         recordOwaspLog('WARN', 'AUTH_LOGIN_FAILED_INVALID_OTP', { email: loginForm.value.email });
         showNotice('OTP 驗證碼錯誤，請重新確認', 'error');
@@ -371,7 +404,7 @@ createApp({
       stopScanner();
     };
 
-    // --- 相機掃描 ---
+    // 相機掃描
     const startScanner = () => {
       isScanning.value = true;
       html5QrCode = new Html5Qrcode("qr-reader");
@@ -424,12 +457,11 @@ createApp({
         targetEmail: newRecord.targetEmail
       });
 
-      showNotice(`記錄已儲存！確認信已發送至 ${currentUser.value.email} 及 ${newRecord.targetEmail || '無抄送人'}`);
+      showNotice(`記錄已儲存！已向 ${currentUser.value.email} 及 ${newRecord.targetEmail || '無抄送人'} 發送確認`);
       activeScan.value = null;
       currentTab.value = 'records';
     };
 
-    // --- 篩選與自訂欄位 ---
     const filteredRecords = computed(() => {
       return records.value.filter(r => {
         const query = searchQuery.value.toLowerCase();
@@ -442,7 +474,7 @@ createApp({
       return f ? f.name : key;
     };
 
-    // --- 匯出功能 ---
+    // 匯出功能 (CSV, JSON, XML)
     const exportDailyCsv = () => {
       const filtered = records.value.filter(r => r.timestamp.startsWith(exportDate.value));
       if (filtered.length === 0) {
@@ -450,7 +482,7 @@ createApp({
         return;
       }
       recordOwaspLog('AUDIT', 'DATA_EXPORT_DAILY_CSV', { date: exportDate.value, recipient: currentUser.value.email, count: filtered.length });
-      showNotice(`已將 ${exportDate.value} 之 ${filtered.length} 筆盤點 CSV 傳送至 ${currentUser.value.email}`);
+      showNotice(`已將 ${exportDate.value} 的 ${filtered.length} 筆盤點 CSV 傳送至 ${currentUser.value.email}`);
     };
 
     const exportData = (format) => {
@@ -458,12 +490,14 @@ createApp({
       let content = '';
       let mimeType = 'text/plain';
 
+      // 依據 customFields 目前的排序順序匯出
+      const dynamicKeys = customFields.value.map(f => f.key);
+
       if (format === 'json') {
         content = JSON.stringify(records.value, null, 2);
         mimeType = 'application/json';
       } else if (format === 'csv') {
         const headers = ['ID', 'AssetID', 'Timestamp', 'ScannedBy', 'TargetEmail'];
-        const dynamicKeys = customFields.value.map(f => f.key);
         const rows = records.value.map(r => [
           r.id, r.assetId, r.timestamp, r.scannedBy, r.targetEmail || '',
           ...dynamicKeys.map(k => r.dynamicData[k] || '')
@@ -474,9 +508,10 @@ createApp({
         let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<records>\n';
         records.value.forEach(r => {
           xml += `  <record id="${r.id}">\n    <assetId>${r.assetId}</assetId>\n    <timestamp>${r.timestamp}</timestamp>\n    <scannedBy>${r.scannedBy}</scannedBy>\n    <dynamicData>\n`;
-          for (const [k, v] of Object.entries(r.dynamicData)) {
+          dynamicKeys.forEach(k => {
+            const v = r.dynamicData[k] || '';
             xml += `      <${k}>${v}</${k}>\n`;
-          }
+          });
           xml += `    </dynamicData>\n  </record>\n`;
         });
         xml += '</records>';
@@ -491,10 +526,84 @@ createApp({
       a.download = `it_assets_export_${Date.now()}.${format}`;
       a.click();
       URL.revokeObjectURL(url);
-      showNotice(`全域數據已匯出為 ${format.toUpperCase()} 格式`);
+      showNotice(`全域數據已依當前欄位順序匯出為 ${format.toUpperCase()} 格式`);
     };
 
-    // --- 管理員操作 ---
+    // OWASP 日誌匯出功能
+    const exportLogsJson = () => {
+      recordOwaspLog('AUDIT', 'SECURITY_LOGS_EXPORTED', { requestedBy: currentUser.value.email, totalEntries: logs.value.length });
+      
+      const logContent = JSON.stringify(logs.value, null, 2);
+      const blob = new Blob([logContent], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `owasp_audit_logs_${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotice('已匯出 OWASP 安全日誌 (JSON)');
+    };
+
+    // 管理員欄位管理：禁止修改，但支援調動順序 (Sort Order)
+    const addField = () => {
+      const name = newField.value.name.trim();
+      const key = newField.value.key.trim().toLowerCase().replace(/\s+/g, '_');
+
+      if (!name || !key) {
+        showNotice('欄位名稱與 Key 為必填項目', 'error');
+        return;
+      }
+
+      // 防止 key 重複
+      if (customFields.value.some(f => f.key === key)) {
+        showNotice(`欄位 Key "${key}" 已存在，請使用不同名稱`, 'error');
+        return;
+      }
+
+      const field = {
+        id: Date.now(),
+        name: name,
+        key: key,
+        type: newField.value.type,
+        options: newField.value.type === 'select' ? newField.value.optionsStr.split(',').map(s => s.trim()).filter(Boolean) : []
+      };
+
+      customFields.value.push(field);
+      recordOwaspLog('AUDIT', 'ADMIN_CUSTOM_FIELD_ADD_LOCKED', { field: field.name, key: field.key, type: field.type });
+      
+      // 重設表單
+      newField.value = { name: '', key: '', type: 'text', optionsStr: '' };
+      showNotice(`欄位「${field.name}」已新增並鎖定設定`);
+    };
+
+    // 調整欄位排序 (direction: -1 代表上移, 1 代表下移)
+    const moveField = (index, direction) => {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= customFields.value.length) return;
+
+      // 交換陣列元素位置
+      const temp = customFields.value[index];
+      customFields.value[index] = customFields.value[targetIndex];
+      customFields.value[targetIndex] = temp;
+
+      recordOwaspLog('AUDIT', 'ADMIN_CUSTOM_FIELD_REORDERED', {
+        fieldKey: temp.key,
+        oldIndex: index,
+        newIndex: targetIndex,
+        newOrder: customFields.value.map(f => f.key)
+      });
+      showNotice('欄位排序已更新');
+    };
+
+    const removeField = (id) => {
+      const field = customFields.value.find(f => f.id === id);
+      if (!confirm(`確定要刪除欄位「${field?.name}」嗎？歷史資料仍會保留該 key 的記錄。`)) return;
+
+      customFields.value = customFields.value.filter(f => f.id !== id);
+      recordOwaspLog('AUDIT', 'ADMIN_CUSTOM_FIELD_REMOVE', { fieldId: id, key: field?.key });
+      showNotice(`已移除欄位「${field?.name}」`);
+    };
+
     const addDomain = () => {
       const d = newDomain.value.trim().toLowerCase().replace('@', '');
       if (d === 'gmail.com') {
@@ -505,6 +614,7 @@ createApp({
         globalSettings.value.allowedDomains.push(d);
         recordOwaspLog('AUDIT', 'ADMIN_DOMAIN_WHITELIST_ADD', { domain: d });
         newDomain.value = '';
+        showNotice(`已新增白名單網域 @${d}`);
       }
     };
 
@@ -513,32 +623,13 @@ createApp({
       recordOwaspLog('AUDIT', 'ADMIN_DOMAIN_WHITELIST_REMOVE', { domain: d });
     };
 
-    const addField = () => {
-      if (!newField.value.name || !newField.value.key) return;
-      const field = {
-        id: Date.now(),
-        name: newField.value.name,
-        key: newField.value.key.toLowerCase(),
-        type: newField.value.type,
-        options: newField.value.type === 'select' ? newField.value.optionsStr.split(',').map(s => s.trim()) : []
-      };
-      customFields.value.push(field);
-      recordOwaspLog('AUDIT', 'ADMIN_CUSTOM_FIELD_ADD', { field: field.name, key: field.key });
-      newField.value = { name: '', key: '', type: 'text', optionsStr: '' };
-    };
-
-    const removeField = (id) => {
-      customFields.value = customFields.value.filter(f => f.id !== id);
-      recordOwaspLog('AUDIT', 'ADMIN_CUSTOM_FIELD_REMOVE', { fieldId: id });
-    };
-
     return {
       currentUser, currentTab, notice, logs, loginForm, otpSent, simulatedOtp,
       globalSettings, customFields, records, isScanning, activeScan,
       searchQuery, exportDate, newDomain, newField, filteredRecords,
       requestOtp, verifyOtp, logout, startScanner, stopScanner,
-      confirmAndSaveScan, exportDailyCsv, exportData, addDomain, removeDomain,
-      addField, removeField, getFieldLabel
+      confirmAndSaveScan, exportDailyCsv, exportData, exportLogsJson,
+      addDomain, removeDomain, addField, removeField, moveField, getFieldLabel
     };
   }
 }).mount('#app');
